@@ -4,6 +4,7 @@ import launcherApp from "./launcher";
 import timerApp from "./timer";
 import calculatorApp from "./calculator";
 import terminalApp from "./terminal";
+import orcaApp from "./orca";
 import t3codeApp from "./t3code";
 import filesApp from "./files";
 import musicApp from "./music";
@@ -42,6 +43,7 @@ export const ALL_APPS: readonly AppDefinition[] = [
   calculatorApp,
   terminalApp,
   t3codeApp,
+  orcaApp,
   filesApp,
   musicApp,
   nightscoutApp,

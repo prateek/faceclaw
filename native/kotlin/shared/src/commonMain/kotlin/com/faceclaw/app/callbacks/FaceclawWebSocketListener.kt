@@ -6,6 +6,8 @@ interface FaceclawWebSocketListener {
 
     fun onTextMessage(message: String?): Unit
 
+    fun onBinaryBase64(encoded: String): Unit
+
     fun onClosed(code: Int, reason: String?): Unit
 
     fun onFailure(message: String?): Unit

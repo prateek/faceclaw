@@ -5,6 +5,7 @@ const {
   isModifierCode, keyActionLabel, keyBindingMap, parseChordId, parseKeyBindings, resolveKey, serializeKeyBindings,
 } = require('../.test-build/app/g2/keyboard/bindings.js')
 const { KeyRouter } = require('../.test-build/app/g2/keyboard/key-router.js')
+const { KeyTranslator } = require('../.test-build/app/g2/keyboard/keys.js')
 
 const key = (k, overrides = {}) => ({
   phase: 'down', key: k, code: overrides.code ?? k, repeat: false, timestampMs: 0,
@@ -30,6 +31,17 @@ test('built-in keys: arrows are the watch\'s swipes, Enter selects, Esc backs ou
   assert.equal(action('ArrowLeft', { modifiers: { ctrl: true } }), null)
   assert.equal(action('Enter', { modifiers: { alt: true } }), null)
   for (const k of ['a', ' ', 'Backspace', 'Tab', 'F1', 'AudioVolumeUp']) assert.equal(action(k), null)
+})
+
+test('built-in keys: Page Up/Down scroll; a remote\'s Back and Home hold even where keys are typed', () => {
+  const action = (k, overrides) => defaultKeyAction(key(k, overrides))
+  assert.deepEqual(action('PageUp'), { action: 'scroll-up', overridesTyping: false })
+  assert.deepEqual(action('PageDown'), { action: 'scroll-down', overridesTyping: false })
+  assert.equal(action('PageUp', { modifiers: { shift: true } }).action, 'scroll-up')
+  assert.equal(action('PageDown', { modifiers: { ctrl: true } }), null)
+  assert.deepEqual(action('BrowserBack'), { action: 'double-click', overridesTyping: true })
+  assert.deepEqual(action('BrowserHome'), { action: 'long-press', overridesTyping: true })
+  assert.equal(action('BrowserForward'), null)
 })
 
 test('chords: canonical ids round-trip, and read naturally', () => {
@@ -299,4 +311,30 @@ test('router: a mouse button or a turn of the wheel can be captured for a keybin
   r.handleKey(key('WheelUp', { burst: true, modifiers: { shift: true } })); r.handleKey(up('WheelUp', { burst: true }))
   assert.deepEqual(captured, [chord('MouseButton2'), chord('WheelUp', { shift: true })])
   assert.deepEqual(state.gestures, [])
+})
+
+test('Prolo ring, Navigation mode: its HID usages become the ring\'s and the watch\'s gestures', () => {
+  // Keys per the Prolo manual (FW 1.0.6), Desktop/XR style: swipes are the
+  // arrows, tap is Enter, double and triple tap are consumer Back and Home,
+  // Mod Hold + swipe up/down is Page Up/Down. The manual names keys; these
+  // are the standard HID usages for those names.
+  const KEYBOARD = 7, CONSUMER = 12
+  const gestures = [
+    [KEYBOARD, 0x52, 'swipe-up/watch'], [KEYBOARD, 0x51, 'swipe-down/watch'],
+    [KEYBOARD, 0x50, 'swipe-left/watch'], [KEYBOARD, 0x4f, 'swipe-right/watch'],
+    [KEYBOARD, 0x28, 'click/watch'], [CONSUMER, 0x224, 'double-click/watch'],
+    [CONSUMER, 0x223, 'long-press/watch'], [KEYBOARD, 0x4b, 'scroll-up/ring'], [KEYBOARD, 0x4e, 'scroll-down/ring'],
+  ]
+  const { r, state } = router()
+  const t = new KeyTranslator({ emit: event => r.handleKey(event), setTimer: () => 0, clearTimer: () => {} })
+  for (const [page, usage, expected] of gestures) {
+    state.now += 1000
+    t.handle([{ page, usage, down: true }]); t.handle([{ page, usage, down: false }])
+    assert.equal(state.gestures.at(-1), expected, `${page}:${usage.toString(16)}`)
+  }
+  assert.equal(state.gestures.length, gestures.length)
+  // In a terminal session only Back and Home still navigate; the rest are typed.
+  state.windowTakesKeys = true; state.gestures.length = 0
+  for (const [page, usage] of gestures) { state.now += 1000; t.handle([{ page, usage, down: true }]); t.handle([{ page, usage, down: false }]) }
+  assert.deepEqual(state.gestures, ['double-click/ring', 'long-press/ring'])
 })

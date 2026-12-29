@@ -24,6 +24,17 @@ export function registerShareIntentHandler(): void {
 }
 
 async function handleShareIntent(intent: android.content.Intent): Promise<void> {
+  if (intent.getAction() === android.content.Intent.ACTION_VIEW) {
+    const uri = intent.getData();
+    if (uri?.getScheme() === "orca" && uri.getHost() === "pair") {
+      const link = uri.toString();
+      intent.setData(null);
+      const pair = async () => (await import("../apps/orca/phone-pair")).pairOrca(link);
+      if (Application.android.foregroundActivity) await pair();
+      else Application.android.once(Application.android.activityResumedEvent, () => { void pair(); });
+    }
+    return;
+  }
   const text = readPlainTextShare(intent);
   if (text === null) {
     return;

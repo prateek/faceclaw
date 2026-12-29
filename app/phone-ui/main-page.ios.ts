@@ -1,5 +1,6 @@
 import { KeyboardInputViewModel } from './keyboard-input-view-model'
 import { Application, Builder, Button, Color, Dialogs, Frame, GridLayout, Image, Label, Page, TextView, type PropertyChangeData, type TouchGestureEventData, type View } from '@nativescript/core'
+import { openOrcaPage } from '../apps/orca/phone-companion'
 import { isPreviewOnlyMode } from './onboarding-state'
 import { isAutoReconnectSuppressed, resumeAutoReconnect, suppressAutoReconnect } from '../g2/reconnect-policy'
 import { RemoteControlsViewModel } from './remote-controls-view-model'
@@ -107,6 +108,7 @@ export function createMainPage(): Page {
     // Keep Android's menu order/text. These services still require Android;
     // disabled items make the platform limitation visible without dead actions.
     add('Conversations', null)
+    add('Orca', () => openOrcaPage())
     add('Take screenshot', mirror.imageSource ? () => {
       const share = UIActivityViewController.alloc().initWithActivityItemsApplicationActivities([mirror.imageSource.ios], null)
       if (share.popoverPresentationController) {

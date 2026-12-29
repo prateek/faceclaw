@@ -8,7 +8,7 @@
  * broadcast, matching the old getDefaultSmallFont pattern (these getters are
  * called per menu row per paint).
  */
-import { getFont, type BdfFont } from "./bdffont";
+import { getFont, getTerminusFont, TERMINUS_SIZES, type BdfFont } from "./bdffont";
 import type { UiFont } from "./image";
 import { TtfFont } from "./ttf-font";
 import { ensurePreinstalledFonts, getInstalledFont, installedFontPath } from "./installed-fonts";
@@ -224,6 +224,25 @@ export function getDefaultMediumFont(): UiFont {
 }
 export function getDefaultLargeFont(): UiFont {
   return uiRoleFonts.get("large");
+}
+
+/** Terminus size the bitmap UI font counts as, when an app scales it. */
+const BITMAP_BASE_SIZE = 16;
+
+/**
+ * The UI font at a multiple of the wearer's size, for an app with its own text
+ * size setting. Unlike the three roles, it promises nothing about line height.
+ */
+export function getScaledUiFont(scale: number): UiFont {
+  const selection = getUiFontSelection();
+  if (selection.kind === "ttf") {
+    ensurePreinstalledFonts();
+    const font = TtfFont.load(installedFontPath(selection.file), Math.round(selection.size * scale));
+    if (font) return font;
+  }
+  const wanted = BITMAP_BASE_SIZE * scale;
+  const size = TERMINUS_SIZES.reduce((best, candidate) => Math.abs(candidate - wanted) < Math.abs(best - wanted) ? candidate : best);
+  return getTerminusFont(size, false)!;
 }
 
 /**

@@ -28,12 +28,15 @@
     "@faceclaw/kotlin": "file:native/kotlin/plugin",
     "@nativescript/core": "~9.0.0",
     "@nativescript/theme": "^3.1.0",
+    "@noble/hashes": "1.4.0",
+    "@scure/base": "1.2.6",
     "@xterm/headless": "^6.0.0",
     "enquirer": "2.4.1",
     "fzstd": "^0.1.1",
     "lodash": "^4.18.1",
     "lz4js": "^0.2.0",
     "pako": "^2.1.0",
+    "tweetnacl": "1.0.3",
     "upng-js": "^2.1.0"
   },
   "devDependencies": {

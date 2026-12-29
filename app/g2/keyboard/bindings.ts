@@ -10,10 +10,17 @@
  *     (a terminal session), since that is the point of binding a remote's
  *     few buttons.
  *  2. Built-in bindings that also apply there: Escape with Shift, Ctrl or
- *     Alt goes back, which is the way out of a terminal session; and a
- *     mouse's buttons and wheel, which are never typed.
+ *     Alt goes back, which is the way out of a terminal session; a mouse's
+ *     buttons and wheel; and a remote's Back and Home keys. None of those
+ *     is ever typed.
  *  3. Built-in navigation, only for keys no window took: the arrows are the
- *     watch's four swipes, Enter selects, Escape goes back.
+ *     watch's four swipes, Page Up and Page Down the ring's scroll, Enter
+ *     selects, Escape goes back.
+ *
+ * The defaults cover the Prolo ring's Navigation mode (Desktop/XR style, its
+ * default) as its manual (FW 1.0.6) lists it: swipes send the arrows, a tap
+ * Enter, a double tap the consumer Back key, a triple tap consumer Home, and
+ * Mod Hold with a swipe up or down Page Up / Page Down.
  *
  * A keyboard's touchpad or mouse arrives here as keys too: "MouseButton1"
  * (left), "MouseButton2" (right), "MouseButton3" (middle) and so on, and
@@ -194,6 +201,15 @@ const MOUSE_DEFAULTS: Record<string, KeyGesture | undefined> = {
 };
 
 /**
+ * A remote's consumer-page Back and Home keys (an XR ring's double and triple
+ * tap): back out, and a long press, which does what Settings > Gestures says.
+ */
+const REMOTE_KEY_DEFAULTS: Record<string, KeyGesture | undefined> = {
+  BrowserBack: "double-click",
+  BrowserHome: "long-press",
+};
+
+/**
  * The built-in meaning of a key press, or null when it has none.
  * `overridesTyping`: it holds even where the focused window takes keys.
  * Built-ins go by the logical key, so both Enter keys select.
@@ -204,6 +220,9 @@ export function defaultKeyAction(event: KeyEvent): { action: KeyGesture; overrid
   // is held on the keyboard.
   const mouse = MOUSE_DEFAULTS[event.key];
   if (mouse) return { action: mouse, overridesTyping: true };
+  // Consumer keys are never typed either.
+  const remote = REMOTE_KEY_DEFAULTS[event.key];
+  if (remote) return { action: remote, overridesTyping: true };
   const { shift, ctrl, alt, meta } = event.modifiers;
   if (meta) return null;
   if (event.key === "Escape") {
@@ -221,6 +240,10 @@ export function defaultKeyAction(event: KeyEvent): { action: KeyGesture; overrid
       return { action: "swipe-left", overridesTyping: false };
     case "ArrowRight":
       return { action: "swipe-right", overridesTyping: false };
+    case "PageUp":
+      return { action: "scroll-up", overridesTyping: false };
+    case "PageDown":
+      return { action: "scroll-down", overridesTyping: false };
     case "Enter":
       return { action: "click", overridesTyping: false };
     default:
@@ -230,10 +253,11 @@ export function defaultKeyAction(event: KeyEvent): { action: KeyGesture; overrid
 
 /** The built-ins, for showing to the user. Keep in step with defaultKeyAction. */
 export const DEFAULT_KEYS_HELP =
-  "Arrow keys: swipe up, down, left and right, as on the watch. Enter: select. Esc: back.\n\n" +
+  "Arrow keys: swipe up, down, left and right, as on the watch. Page Up and Page Down: scroll. Enter: select. Esc: back.\n\n" +
   "In a terminal session those keys are typed instead, and Shift+Esc (or Ctrl+Esc, Alt+Esc) goes back.\n\n" +
   "Mouse or touchpad: the left button selects, the right button goes back, the middle button opens the context menu, " +
-  "and the wheel scrolls. These work in a terminal session too.\n\n" +
+  "and the wheel scrolls. A remote's Back key goes back and its Home key acts as a long press. " +
+  "These work in a terminal session too.\n\n" +
   "A custom keybinding replaces these for its key and works everywhere, terminals included. " +
   "\"Nothing\" turns a key's meaning here off without stopping it being typed.";
 

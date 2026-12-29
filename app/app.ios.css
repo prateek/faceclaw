@@ -1,6 +1,7 @@
 @import '@nativescript/theme/css/core.css';
 @import './phone-ui/remote-controls.css';
 @import './phone-ui/settings-page.css';
+@import './phone-ui/orca-page.css';
 @import './phone-ui/pairing.css';
 
 .body-text { font-size: 18; }

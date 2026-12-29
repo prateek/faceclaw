@@ -23,6 +23,7 @@ import {
 import { sampleBleTraffic } from "../native/ble-traffic";
 import { isValidMacAddress, loadDeviceAddresses } from "../g2/device-addresses";
 import { isAutoReconnectSuppressed, resumeAutoReconnect } from "../g2/reconnect-policy";
+import { openOrcaPage } from "../apps/orca/phone-companion";
 import { isPreviewOnlyMode } from "./onboarding-state";
 import { formatErrorMessage } from "../util/format-error";
 import { screenHeight, screenWidth } from "../ui/shell/geometry";
@@ -841,6 +842,10 @@ export class MainViewModel extends RemoteControlsViewModel {
   /** Review saved caption sessions; works without a glasses connection. */
   onConversationsTap(): void {
     Frame.topmost()?.navigate("phone-ui/conversations-page");
+  }
+
+  onOrcaTap(): void {
+    openOrcaPage();
   }
 
   /**

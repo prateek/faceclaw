@@ -50,6 +50,8 @@
         if (error) { [owner enqueue:@{@"kind": @"error", @"text": error.localizedDescription}]; [owner close]; return; }
         if (message.type == NSURLSessionWebSocketMessageTypeString)
             [owner enqueue:@{@"kind": @"text", @"text": message.string}];
+        else if (message.type == NSURLSessionWebSocketMessageTypeData)
+            [owner enqueue:@{@"kind": @"binary", @"text": [message.data base64EncodedStringWithOptions:0]}];
         [owner receiveNext];
     }];
 }

@@ -21,6 +21,10 @@ App_Resources/iOS/src/FaceclawWatchBridge.m, app/native/wear-bridge.ios.ts and t
 same app/g2/wear-remote.ts. It only links to a phone app that embeds it
 (FACECLAW_EMBED_WATCH=1); see apple-watch/README.md.
 
+app/apps/orca/ is the client for Orca (https://github.com/stablyai/orca). Its design, limits and
+test coverage are in docs/orca-g2.md; keep that file in step with behavior. Changes to what it
+sends need the trunk run in tests/orca/README.md as well as `npm test`.
+
 `build.sh`, `build_wear.sh` and `build_apple_watch.sh` build the Android, Wear OS
 and Apple Watch apps respectively.
 `build_and_run.sh` builds the Android app then also installs it on a phone

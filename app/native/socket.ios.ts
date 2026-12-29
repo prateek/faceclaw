@@ -1,3 +1,4 @@
+import { decodeBase64 } from "../util/base64";
 import type { SocketConnection, SocketHeader, SocketListener } from './socket'
 declare const FaceclawSocket: any
 export function openSocket(url: string, listener: SocketListener, header?: SocketHeader): SocketConnection {
@@ -9,6 +10,7 @@ export function openSocket(url: string, listener: SocketListener, header?: Socke
       if (ended) break
       if (event.kind === 'open') listener.onOpen()
       else if (event.kind === 'text') listener.onTextMessage(event.text)
+      else if (event.kind === 'binary') listener.onBinaryMessage?.(decodeBase64(event.text))
       else { close(); if (event.kind === 'closed') listener.onClosed(event.code, event.text); else listener.onFailure(event.text) }
     }
   }, 25)

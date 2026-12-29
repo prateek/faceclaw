@@ -74,6 +74,11 @@ constructor(url: String?, listener: FaceclawWebSocketListener?, headerName: Stri
                 }
             }
 
+            override fun onMessage(webSocket: WebSocket, bytes: okio.ByteString) {
+                val encoded = bytes.base64()
+                callbackHandler.post { listener.onBinaryBase64(encoded) }
+            }
+
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(code, reason)
             }
