@@ -48,7 +48,10 @@ jobs:
           cache-dependency-path: native/ssh/go.sum
       - run: npm install -g "nativescript@$NATIVESCRIPT_VERSION"
       - run: npm ci
+      # The check insists on an emulator, which a build doesn't use.
       - run: ns build android
+        env:
+          NS_SKIP_ENV_CHECK: 1
       - uses: actions/upload-artifact@v4
         with:
           name: faceclaw-android-debug
