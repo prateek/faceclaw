@@ -35,6 +35,8 @@ Only the worker, `index.ts`, `hosts.ts`, `phone-pair.ts` and `phone-companion.ts
 
 Connections last as long as the Orca window is open, so there are no alerts while it is closed. Device credentials, unproven writes and drafts are kept in the system's secure storage. Reading positions and layout are ordinary settings. Android saves both in the background, so a crash within moments of a send could lose its record.
 
+On an iPhone, a direct connection without TLS (`ws://`) works to a private address such as `192.168.1.20` and to a Tailscale address (`100.64.0.0/10`). iOS blocks it to any other address or to a host name that isn't `.local`.
+
 ## What Orca allows a phone
 
 Checked against Orca `cda2e156`. These limits are Orca's:

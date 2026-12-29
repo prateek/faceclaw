@@ -45,11 +45,12 @@
   <dict>
     <key>NSAllowsLocalNetworking</key>
     <true/>
-    <!-- iOS 17+ needs an explicit exception for the configured g2mirror IP.
-         This permits its ws:// endpoint; TLS certificate validation stays on. -->
+    <!-- iOS 17+ needs an explicit exception for Tailscale addresses (g2mirror, Orca);
+         NSAllowsLocalNetworking covers only private ones. This permits ws:// endpoints
+         there; TLS certificate validation stays on. -->
     <key>NSExceptionDomains</key>
     <dict>
-      <key>100.68.94.67</key>
+      <key>100.64.0.0/10</key>
       <dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
     </dict>
   </dict>

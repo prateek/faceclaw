@@ -118,7 +118,7 @@ stay in the private Library directory, outside Files/Finder Documents.
 
 Terminal's configured `g2mirror://` scheme uses plain WebSockets; `g2mirrors://`
 uses TLS. The iOS build declares local networking and an explicit ATS exception
-for the current development server `100.68.94.67`. On iOS 17+, another literal IP
-requires its own build-time `NSExceptionDomains` entry, or a TLS endpoint. The
+for Tailscale addresses (`100.64.0.0/10`). On iOS 17+, any other public IP requires
+its own build-time `NSExceptionDomains` entry, or a TLS endpoint. The
 exception does not disable TLS certificate verification. See Apple's
 [IP exception rules](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains).
